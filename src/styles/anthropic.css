@@ -198,11 +198,17 @@ button {
   flex-shrink: 0;
 }
 
-/* Dario 贴纸 */
+/* Dario 贴纸与评论 Emoji */
 .dario-sticker-img {
   display: block;
   object-fit: contain;
-  border-radius: 16px;
+  user-select: none;
+  filter: drop-shadow(0 3px 8px rgba(20, 20, 19, 0.1));
+}
+
+.dario-emoji-img {
+  display: block;
+  object-fit: contain;
   user-select: none;
 }
 

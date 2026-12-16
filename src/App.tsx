@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import rawQuotes from './data/quotes.json';
-import type { CommentItem, DarioMood, DisplayLang, Quote, UserIdentity } from './types';
+import type { CommentEmoji, CommentItem, DarioMood, DisplayLang, Quote, UserIdentity } from './types';
 import { DarioSticker, MOOD_LIST, MOOD_MAP } from './components/DarioSticker';
 import { CommentSection } from './components/CommentSection';
 import { ShareCardModal } from './components/ShareCardModal';
@@ -94,8 +94,8 @@ export const App: React.FC = () => {
     setComments((prev) => [created, ...prev]);
   };
 
-  const handleReactComment = async (commentId: string, mood: DarioMood) => {
-    const updated = await addCommentReaction(commentId, mood);
+  const handleReactComment = async (commentId: string, emoji: CommentEmoji) => {
+    const updated = await addCommentReaction(commentId, emoji);
     setComments((prev) =>
       prev.map((c) => (c.id === commentId ? { ...c, reactions: updated } : c)),
     );

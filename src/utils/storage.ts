@@ -1,7 +1,7 @@
-import type { CommentItem, DarioMood, UserIdentity } from '../types';
+import type { CommentEmoji, CommentItem, DarioMood, UserIdentity } from '../types';
 
 const IDENTITY_KEY = 'dario_daily_identity_v1';
-const COMMENTS_KEY = 'dario_daily_comments_v1';
+const COMMENTS_KEY = 'dario_daily_comments_v2';
 const QUOTE_REACTIONS_KEY = 'dario_daily_quote_reactions_v1';
 
 const FAN_PREFIXES = [
@@ -87,9 +87,9 @@ const SEED_COMMENTS: CommentItem[] = [
     quoteId: 'q001',
     authorId: 'dario-poet01',
     authorName: '深夜读论文的达学研究员',
-    content: '别人画饼像在融资，Dario 画饼像在写一篇温柔的生物学综述，看完甚至想回去补本科分子生物学。',
+    content: '香槟和灭火器同时备好，这就是达学精髓：一边看见星辰大海，一边系紧安全带。',
     createdAt: '2026-12-16T08:12:00.000Z',
-    reactions: { optimistic: 24, geek: 11, visionary: 8 },
+    reactions: { clap: 24, like: 15, love: 8 },
   },
   {
     id: 'seed-2',
@@ -98,7 +98,7 @@ const SEED_COMMENTS: CommentItem[] = [
     authorName: '正在对齐的 Claude 饲养员',
     content: '每次焦虑的时候打开《Machines of Loving Grace》，就像喝了一杯温热的燕麦拿铁。',
     createdAt: '2026-12-16T09:30:00.000Z',
-    reactions: { calm: 15, optimistic: 9 },
+    reactions: { love: 16, like: 9 },
   },
   {
     id: 'seed-3',
@@ -107,16 +107,16 @@ const SEED_COMMENTS: CommentItem[] = [
     authorName: '数据中心里的天才之国居民',
     content: '“数据中心里的天才之国”绝对是 2024 年最浪漫也最让人脊背发凉的科技比喻，没有之一。',
     createdAt: '2026-12-16T10:05:00.000Z',
-    reactions: { visionary: 31, worried: 12 },
+    reactions: { clap: 31, thinking: 12 },
   },
   {
     id: 'seed-4',
-    quoteId: 'q003',
+    quoteId: 'q005',
     authorId: 'dario-guard01',
     authorName: '第 402 号安全护栏工',
-    content: '硅谷人均加速主义狂热分子里，唯一一个每天皱着眉头提醒大家系好安全带的大家长。',
+    content: '看完这条默默打开了简历，然后顺手给 Dario 贴了个破防表情。',
     createdAt: '2026-12-16T11:20:00.000Z',
-    reactions: { worried: 22, calm: 14 },
+    reactions: { laugh: 26, cry: 19 },
   },
 ];
 
@@ -230,16 +230,16 @@ export async function postComment(
 
 export async function addCommentReaction(
   commentId: string,
-  mood: DarioMood,
-): Promise<Partial<Record<DarioMood, number>>> {
+  emoji: CommentEmoji,
+): Promise<Partial<Record<CommentEmoji, number>>> {
   try {
     const res = await fetch(`/api/comments/${encodeURIComponent(commentId)}/react`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mood }),
+      body: JSON.stringify({ emoji }),
     });
     if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-      const data = (await res.json()) as { reactions: Partial<Record<DarioMood, number>> };
+      const data = (await res.json()) as { reactions: Partial<Record<CommentEmoji, number>> };
       return data.reactions;
     }
   } catch {
@@ -249,7 +249,7 @@ export async function addCommentReaction(
   const all = readLocalComments();
   const target = all.find((c) => c.id === commentId);
   if (target) {
-    target.reactions[mood] = (target.reactions[mood] ?? 0) + 1;
+    target.reactions[emoji] = (target.reactions[emoji] ?? 0) + 1;
     writeLocalComments(all);
     return { ...target.reactions };
   }
@@ -282,6 +282,6 @@ export async function addQuoteReaction(
   return { ...current };
 }
 
-export function getTotalReactions(reactions: Partial<Record<DarioMood, number>>): number {
-  return Object.values(reactions).reduce((sum, n) => sum + (n ?? 0), 0);
+export function getTotalReactions(reactions: Partial<Record<string, number>>): number {
+  return Object.values(reactions).reduce<number>((sum, n) => sum + (n ?? 0), 0);
 }

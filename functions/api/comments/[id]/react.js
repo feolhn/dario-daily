@@ -1,10 +1,10 @@
-const VALID_MOODS = new Set([
-  'optimistic',
-  'worried',
-  'geek',
-  'calm',
-  'shrug',
-  'visionary',
+const VALID_EMOJIS = new Set([
+  'like',
+  'love',
+  'laugh',
+  'clap',
+  'cry',
+  'thinking',
 ]);
 
 export async function onRequestPost({ params, request, env }) {
@@ -17,10 +17,10 @@ export async function onRequestPost({ params, request, env }) {
 
   const commentId = String(params.id || '').slice(0, 64);
   const body = await request.json().catch(() => ({}));
-  const mood = String(body.mood || '');
+  const emoji = String(body.emoji || body.mood || '');
 
-  if (!VALID_MOODS.has(mood)) {
-    return new Response(JSON.stringify({ error: 'Invalid mood' }), {
+  if (!VALID_EMOJIS.has(emoji)) {
+    return new Response(JSON.stringify({ error: 'Invalid emoji' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -29,7 +29,7 @@ export async function onRequestPost({ params, request, env }) {
   await env.DB.prepare(
     'INSERT INTO comment_reactions (comment_id, mood, count) VALUES (?, ?, 1) ON CONFLICT(comment_id, mood) DO UPDATE SET count = count + 1',
   )
-    .bind(commentId, mood)
+    .bind(commentId, emoji)
     .run();
 
   const { results } = await env.DB.prepare(

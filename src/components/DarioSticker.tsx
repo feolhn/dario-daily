@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { DarioMood } from '../types';
+import type { CommentEmoji, DarioMood } from '../types';
 
 export interface MoodMeta {
   id: DarioMood;
@@ -65,16 +65,31 @@ export const MOOD_MAP: Record<DarioMood, MoodMeta> = Object.fromEntries(
   MOOD_LIST.map((m) => [m.id, m]),
 ) as Record<DarioMood, MoodMeta>;
 
+export interface EmojiMeta {
+  id: CommentEmoji;
+  label: string;
+}
+
+export const EMOJI_LIST: EmojiMeta[] = [
+  { id: 'like', label: '赞同' },
+  { id: 'love', label: '比心' },
+  { id: 'laugh', label: '笑哭' },
+  { id: 'clap', label: '拍案叫绝' },
+  { id: 'cry', label: '破防了' },
+  { id: 'thinking', label: '思考中' },
+];
+
+export const EMOJI_MAP: Record<CommentEmoji, EmojiMeta> = Object.fromEntries(
+  EMOJI_LIST.map((e) => [e.id, e]),
+) as Record<CommentEmoji, EmojiMeta>;
+
 interface DarioStickerProps {
   mood: DarioMood;
   size?: number;
   className?: string;
 }
 
-/**
- * 直接读取 public/stickers/{mood}.png（用户生图后放入即可自动生效）。
- * 在图片尚未放入前，显示极简文字印章占位，不额外绘制 SVG。
- */
+/** 语录页漫画风贴纸：加载 public/stickers/{mood}.png */
 export const DarioSticker: React.FC<DarioStickerProps> = ({
   mood,
   size = 88,
@@ -82,7 +97,6 @@ export const DarioSticker: React.FC<DarioStickerProps> = ({
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const meta = MOOD_MAP[mood];
-  const isMini = size <= 28;
 
   if (!imgFailed) {
     return (
@@ -101,7 +115,7 @@ export const DarioSticker: React.FC<DarioStickerProps> = ({
 
   return (
     <span
-      className={`dario-sticker-fallback ${isMini ? 'is-mini' : ''} ${className}`}
+      className={`dario-sticker-fallback ${className}`}
       style={{
         width: size,
         height: size,
@@ -109,14 +123,34 @@ export const DarioSticker: React.FC<DarioStickerProps> = ({
         borderColor: meta.accent,
         color: '#141413',
       }}
-      title={`请放入 public/stickers/${mood}.png`}
     >
-      {isMini ? meta.label.slice(0, 1) : (
-        <>
-          <span className="fallback-zh">{meta.label}</span>
-          <span className="fallback-en">{mood}.png</span>
-        </>
-      )}
+      <span className="fallback-zh">{meta.label}</span>
     </span>
+  );
+};
+
+interface DarioEmojiProps {
+  emoji: CommentEmoji;
+  size?: number;
+  className?: string;
+}
+
+/** 评论区 Q 版互动 Emoji：加载 public/emojis/{emoji}.png */
+export const DarioEmoji: React.FC<DarioEmojiProps> = ({
+  emoji,
+  size = 24,
+  className = '',
+}) => {
+  const meta = EMOJI_MAP[emoji];
+  return (
+    <img
+      src={`/emojis/${emoji}.png`}
+      alt={meta.label}
+      width={size}
+      height={size}
+      className={`dario-emoji-img ${className}`}
+      style={{ width: size, height: size }}
+      draggable={false}
+    />
   );
 };

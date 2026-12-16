@@ -7,6 +7,15 @@ const VALID_MOODS = new Set([
   'visionary',
 ]);
 
+const VALID_EMOJIS = new Set([
+  'like',
+  'love',
+  'laugh',
+  'clap',
+  'cry',
+  'thinking',
+]);
+
 export async function onRequestGet({ params, env }) {
   if (!env.DB) {
     return new Response(JSON.stringify({ error: 'D1 binding DB not configured' }), {
@@ -46,7 +55,7 @@ export async function onRequestGet({ params, env }) {
       .all();
 
     for (const row of cReactionRows) {
-      if (!VALID_MOODS.has(row.mood)) continue;
+      if (!VALID_EMOJIS.has(row.mood)) continue;
       const cur = reactionMap.get(row.comment_id) || {};
       cur[row.mood] = row.count;
       reactionMap.set(row.comment_id, cur);

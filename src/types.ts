@@ -6,6 +6,14 @@ export type DarioMood =
   | 'shrug'
   | 'visionary';
 
+export type CommentEmoji =
+  | 'like'
+  | 'love'
+  | 'laugh'
+  | 'clap'
+  | 'cry'
+  | 'thinking';
+
 export interface Almanac {
   yi: string;
   ji: string;
@@ -30,7 +38,7 @@ export interface CommentItem {
   authorName: string;
   content: string;
   createdAt: string;
-  reactions: Partial<Record<DarioMood, number>>;
+  reactions: Partial<Record<CommentEmoji, number>>;
 }
 
 export interface UserIdentity {

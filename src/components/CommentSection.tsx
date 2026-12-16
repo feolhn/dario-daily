@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import type { CommentItem, DarioMood, UserIdentity } from '../types';
-import { DarioSticker, MOOD_LIST, MOOD_MAP } from './DarioSticker';
+import type { CommentEmoji, CommentItem, UserIdentity } from '../types';
+import { DarioEmoji, EMOJI_LIST, EMOJI_MAP } from './DarioSticker';
 import {
   exportIdentityCode,
   getTotalReactions,
@@ -13,7 +13,7 @@ interface CommentSectionProps {
   identity: UserIdentity;
   onIdentityChange: (next: UserIdentity) => void;
   onSubmitComment: (content: string) => Promise<void>;
-  onReactComment: (commentId: string, mood: DarioMood) => Promise<void>;
+  onReactComment: (commentId: string, emoji: CommentEmoji) => Promise<void>;
 }
 
 const POET_THRESHOLD = 15;
@@ -73,9 +73,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     }
   };
 
-  const handlePickMood = async (commentId: string, mood: DarioMood) => {
+  const handlePickEmoji = async (commentId: string, emoji: CommentEmoji) => {
     setPickerCommentId(null);
-    await onReactComment(commentId, mood);
+    await onReactComment(commentId, emoji);
   };
 
   const handleSaveName = () => {
@@ -217,8 +217,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           sortedComments.map((comment) => {
             const total = getTotalReactions(comment.reactions);
             const isPoet = total >= POET_THRESHOLD;
-            const activeReactions = (Object.entries(comment.reactions) as [DarioMood, number][])
-              .filter(([, count]) => count > 0)
+            const activeReactions = (Object.entries(comment.reactions) as [CommentEmoji, number][])
+              .filter(([key, count]) => Boolean(EMOJI_MAP[key]) && count > 0)
               .sort((a, b) => b[1] - a[1]);
 
             return (
@@ -249,15 +249,15 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 <p className="comment-content">{comment.content}</p>
 
                 <div className="comment-reactions-row">
-                  {activeReactions.map(([mood, count]) => (
+                  {activeReactions.map(([emoji, count]) => (
                     <button
-                      key={mood}
+                      key={emoji}
                       type="button"
                       className="reaction-chip"
-                      title={MOOD_MAP[mood].label}
-                      onClick={() => handlePickMood(comment.id, mood)}
+                      title={EMOJI_MAP[emoji].label}
+                      onClick={() => handlePickEmoji(comment.id, emoji)}
                     >
-                      <DarioSticker mood={mood} size={22} />
+                      <DarioEmoji emoji={emoji} size={24} />
                       <span className="reaction-count">{count}</span>
                     </button>
                   ))}
@@ -273,18 +273,18 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                   </button>
                 </div>
 
-                {/* 长按 / 点击弹出的 Dario 贴纸轮盘 */}
+                {/* 长按 / 点击弹出的 Q 版 Dario 互动 Emoji 盘 */}
                 {pickerCommentId === comment.id && (
                   <div className="sticker-picker" role="menu" aria-label="选择 Dario 表情">
-                    {MOOD_LIST.map((m) => (
+                    {EMOJI_LIST.map((e) => (
                       <button
-                        key={m.id}
+                        key={e.id}
                         type="button"
                         className="sticker-picker-item"
-                        onClick={() => handlePickMood(comment.id, m.id)}
+                        onClick={() => handlePickEmoji(comment.id, e.id)}
                       >
-                        <DarioSticker mood={m.id} size={42} />
-                        <span>{m.label.replace('达', '')}</span>
+                        <DarioEmoji emoji={e.id} size={44} />
+                        <span>{e.label}</span>
                       </button>
                     ))}
                   </div>
