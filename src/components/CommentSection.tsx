@@ -117,12 +117,13 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       setSaving(false);
     }
     const code = exportIdentityCode(current);
-    setRevealedCode(code);
     try {
       await navigator.clipboard.writeText(code);
+      setRevealedCode('');
       setIdentityTip('身份口令已复制到剪贴板，请妥善保存（换手机时粘贴到下方即可恢复）');
     } catch {
-      setIdentityTip('已生成身份口令，请长按下方口令框复制保存');
+      setRevealedCode(code);
+      setIdentityTip('自动复制失败，请长按下方口令框手动复制保存');
     }
   };
 
@@ -161,7 +162,13 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           className="text-btn"
           onClick={() => {
             setNameInput(identity.name);
-            setEditingIdentity((v) => !v);
+            setEditingIdentity((v) => {
+              if (v) {
+                setRevealedCode('');
+                setIdentityTip('');
+              }
+              return !v;
+            });
           }}
         >
           {editingIdentity ? '收起' : '抢注好花名 / 身份口令'}

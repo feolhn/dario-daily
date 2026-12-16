@@ -458,8 +458,13 @@ button {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-top: 22px;
+}
+
+.hero-actions .pill-btn {
+  padding: 8px 11px;
+  font-size: 12px;
 }
 
 .pill-btn {
@@ -480,6 +485,7 @@ button {
     gap: 10px;
   }
 
+  .hero-actions .pill-btn,
   .pill-btn {
     padding: 10px 20px;
     font-size: 14px;
