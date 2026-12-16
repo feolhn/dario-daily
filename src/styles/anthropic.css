@@ -671,6 +671,17 @@ button {
   color: var(--accent);
 }
 
+.identity-copy-btn {
+  width: 100%;
+  background: var(--bg-card);
+}
+
+.identity-code-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
 .comment-form {
   background: var(--bg-card);
   border: 1px solid var(--border);
