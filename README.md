@@ -34,3 +34,9 @@ pnpm dev
    npx wrangler d1 execute dario-daily-db --remote --file=./schema.sql
    ```
 3. 在 Cloudflare Pages 项目的 **Settings → Bindings** 添加 D1 绑定，Variable name 填 `DB`，重新部署即可自动切换为全站云端评论与贴纸同步。
+
+## 匿名花名
+
+线上首次保存、备份口令或发言时自动建表并登记花名，无需另跑迁移。大小写、全半角和空白差异不算新名字。改名后旧名字仍归原身份。口令相当于钥匙，请私下备份，丢失后无法找回。旧版口令曾包含公开信息，不能证明归属，旧评论标为「旧版」，新版花名先登记先得。
+
+`pnpm dev` 仅供本地预览，不登记全站花名。生产构建需要 Pages Functions 和 D1，接口失败时不会写入本地模拟数据。

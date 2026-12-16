@@ -4,7 +4,6 @@ import { DarioEmoji, EMOJI_LIST, EMOJI_MAP } from './DarioSticker';
 import {
   exportIdentityCode,
   getTotalReactions,
-  importIdentityCode,
   saveIdentity,
 } from '../utils/storage';
 
@@ -25,6 +24,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   onSubmitComment,
   onReactComment,
 }) => {
+  const [error, setError] = useState('');
   const [draft, setDraft] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [sortBy, setSortBy] = useState<'hot' | 'latest'>('hot');
@@ -42,16 +42,19 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       if (diff !== 0) return diff;
     }
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  });
+  }).slice(0, 100);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = draft.trim();
     if (!text || submitting) return;
+    setError('');
     setSubmitting(true);
     try {
       await onSubmitComment(text);
       setDraft('');
+    } catch (err) {
+      setError(err instanceof Error && err.message.startsWith('花名') ? err.message : '发布失败，草稿已保留，请重试');
     } finally {
       setSubmitting(false);
     }
@@ -75,17 +78,38 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 
   const handlePickEmoji = async (commentId: string, emoji: CommentEmoji) => {
     setPickerCommentId(null);
-    await onReactComment(commentId, emoji);
+    try { await onReactComment(commentId, emoji); }
+    catch { window.alert('贴表情失败，请重试'); }
   };
 
-  const handleSaveName = () => {
-    const next = saveIdentity({ ...identity, name: nameInput });
-    onIdentityChange(next);
-    setIdentityTip('花名已更新');
-    setTimeout(() => setIdentityTip(''), 2000);
+  const [saving, setSaving] = useState(false);
+  const handleSaveName = async (restore: boolean) => {
+    const [id, ...parts] = importInput.trim().split('::');
+    setSaving(true);
+    try {
+      const next = await saveIdentity(restore ? { id, name: parts.join('::') } : { ...identity, name: nameInput }, restore);
+      onIdentityChange(next);
+      setNameInput(next.name);
+      setImportInput('');
+      setIdentityTip(restore ? '身份已恢复' : '花名已保存，请备份身份口令');
+      setError('');
+    } catch (err) {
+      setIdentityTip(err instanceof Error && err.message || '保存失败，请重试');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCopyCode = async () => {
+    setSaving(true);
+    try {
+      await saveIdentity(identity);
+    } catch {
+      setIdentityTip('请先成功保存花名，再复制口令');
+      return;
+    } finally {
+      setSaving(false);
+    }
     const code = exportIdentityCode(identity);
     try {
       await navigator.clipboard.writeText(code);
@@ -94,19 +118,6 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       setIdentityTip(`你的口令：${code}`);
     }
     setTimeout(() => setIdentityTip(''), 3000);
-  };
-
-  const handleImportCode = () => {
-    const parsed = importIdentityCode(importInput);
-    if (!parsed) {
-      setIdentityTip('口令格式不对（示例：dario-xxxx::你的花名）');
-      return;
-    }
-    onIdentityChange(parsed);
-    setNameInput(parsed.name);
-    setImportInput('');
-    setIdentityTip('身份已恢复！');
-    setTimeout(() => setIdentityTip(''), 2500);
   };
 
   return (
@@ -153,6 +164,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 
       {editingIdentity && (
         <div className="identity-drawer">
+          <p className="identity-tip">保存或首次发言后花名归你专用。请备份新版口令，勿分享给他人。</p>
           <div className="identity-row">
             <input
               type="text"
@@ -162,24 +174,24 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
               placeholder="输入你的达粉花名"
               className="text-input"
             />
-            <button type="button" className="pill-btn secondary" onClick={handleSaveName}>
+            <button type="button" className="pill-btn secondary" disabled={saving || submitting} onClick={() => handleSaveName(false)}>
               保存花名
             </button>
           </div>
           <div className="identity-row">
-            <button type="button" className="text-btn" onClick={handleCopyCode}>
-              复制我的身份口令（免注册换机用）
+            <button type="button" className="text-btn" disabled={saving || submitting} onClick={handleCopyCode}>
+              保存当前花名并复制身份口令
             </button>
           </div>
           <div className="identity-row">
             <input
-              type="text"
+              type="password"
               value={importInput}
               onChange={(e) => setImportInput(e.target.value)}
               placeholder="粘贴已有身份口令恢复马甲"
               className="text-input"
             />
-            <button type="button" className="pill-btn secondary" onClick={handleImportCode}>
+            <button type="button" className="pill-btn secondary" disabled={saving || submitting} onClick={() => handleSaveName(true)}>
               恢复身份
             </button>
           </div>
@@ -190,6 +202,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       {/* 发表评论 */}
       <form className="comment-form" onSubmit={handleSubmit}>
         <textarea
+          disabled={submitting}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="写下你的达学感悟、吐槽或神评……（手机端长按任意评论可贴 Dario 表情）"
@@ -202,11 +215,12 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           <button
             type="submit"
             className="pill-btn primary"
-            disabled={!draft.trim() || submitting}
+            disabled={!draft.trim() || submitting || saving}
           >
             {submitting ? '提交中…' : '发布锐评'}
           </button>
         </div>
+        {error && <p role="alert">{error}</p>}
       </form>
 
       {/* 评论列表 */}

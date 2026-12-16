@@ -27,7 +27,16 @@ export async function onRequestGet({ params, env }) {
   const quoteId = String(params.id || '').slice(0, 64);
 
   const { results: commentRows } = await env.DB.prepare(
-    'SELECT id, quote_id, author_id, author_name, content, created_at FROM comments WHERE quote_id = ? ORDER BY created_at DESC LIMIT 100',
+    `WITH recent AS (
+       SELECT id FROM comments WHERE quote_id = ?1 ORDER BY created_at DESC LIMIT 100
+     ), hot AS (
+       SELECT c.id FROM comments c LEFT JOIN comment_reactions r ON r.comment_id = c.id
+       WHERE c.quote_id = ?1 GROUP BY c.id
+       ORDER BY SUM(r.count) DESC, c.created_at DESC LIMIT 100
+     )
+     SELECT c.*, (SELECT json_group_object(mood, count) FROM comment_reactions WHERE comment_id = c.id) AS reactions
+     FROM comments c WHERE id IN (SELECT id FROM recent UNION SELECT id FROM hot)
+     ORDER BY created_at DESC`,
   )
     .bind(quoteId)
     .all();
@@ -45,31 +54,13 @@ export async function onRequestGet({ params, env }) {
     }
   }
 
-  const reactionMap = new Map();
-  if (commentRows.length > 0) {
-    const placeholders = commentRows.map(() => '?').join(',');
-    const { results: cReactionRows } = await env.DB.prepare(
-      `SELECT comment_id, mood, count FROM comment_reactions WHERE comment_id IN (${placeholders})`,
-    )
-      .bind(...commentRows.map((c) => c.id))
-      .all();
-
-    for (const row of cReactionRows) {
-      if (!VALID_EMOJIS.has(row.mood)) continue;
-      const cur = reactionMap.get(row.comment_id) || {};
-      cur[row.mood] = row.count;
-      reactionMap.set(row.comment_id, cur);
-    }
-  }
-
   const comments = commentRows.map((row) => ({
     id: row.id,
     quoteId: row.quote_id,
-    authorId: row.author_id,
-    authorName: row.author_name,
+    authorName: row.author_id.startsWith('v2:') ? row.author_name : row.author_name + '（旧版）',
     content: row.content,
     createdAt: row.created_at,
-    reactions: reactionMap.get(row.id) || {},
+    reactions: Object.fromEntries(Object.entries(JSON.parse(row.reactions)).filter(([key]) => VALID_EMOJIS.has(key))),
   }));
 
   return new Response(JSON.stringify({ comments, quoteReactions }), {
