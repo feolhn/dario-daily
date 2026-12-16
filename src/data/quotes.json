@@ -1,0 +1,86 @@
+[
+  {
+    "id": "q001",
+    "en": "I think it is plausible that powerful AI will allow us to compress the progress that human biologists would have achieved over the next 50-100 years into 5-10 years.",
+    "zh": "我认为强大的 AI 极有可能让我们把人类生物学家原本需要 50 到 100 年才能取得的进展，压缩到 5 到 10 年内完成。",
+    "source": "Machines of Loving Grace",
+    "date": "2024-10",
+    "url": "https://darioamodei.com/machines-of-loving-grace",
+    "mood": "optimistic",
+    "tags": ["生物医学", "压缩世纪", "乐观愿景"],
+    "almanac": {
+      "yi": "重读一遍《Machines of Loving Grace》",
+      "ji": "对未来十年失去想象力"
+    }
+  },
+  {
+    "id": "q002",
+    "en": "Think of it as a 'country of geniuses in a datacenter.'",
+    "zh": "你可以把它想象成「数据中心里的天才之国」。",
+    "source": "Machines of Loving Grace",
+    "date": "2024-10",
+    "url": "https://darioamodei.com/machines-of-loving-grace",
+    "mood": "visionary",
+    "tags": ["天才之国", "AGI", "经典比喻"],
+    "almanac": {
+      "yi": "把复杂问题拆给 Claude 慢慢聊",
+      "ji": "把 AGI 只当成高级聊天机器人"
+    }
+  },
+  {
+    "id": "q003",
+    "en": "We are entering a rite of passage, both turbulent and inevitable, which will test who we are as a species.",
+    "zh": "我们正在步入一场既动荡又不可避免的成人礼，它将检验我们作为人类这一物种究竟是谁。",
+    "source": "Machines of Loving Grace",
+    "date": "2024-10",
+    "url": "https://darioamodei.com/machines-of-loving-grace",
+    "mood": "worried",
+    "tags": ["AI 安全", "人类命运", "风险"],
+    "almanac": {
+      "yi": "冷静思考对齐与护栏",
+      "ji": "一边裸奔一边祈祷没事"
+    }
+  },
+  {
+    "id": "q004",
+    "en": "The scaling laws are remarkably smooth and predictable, almost like a law of physics.",
+    "zh": "Scaling Laws 平滑且可预测得惊人，几乎就像一条物理学定律。",
+    "source": "Dwarkesh Podcast",
+    "date": "2023-08",
+    "url": "https://www.dwarkeshpatel.com/p/dario-amodei",
+    "mood": "geek",
+    "tags": ["Scaling Law", "物理直觉", "算力"],
+    "almanac": {
+      "yi": "相信底层规律与长期复利",
+      "ji": "追逐花哨但没有根基的噱头"
+    }
+  },
+  {
+    "id": "q005",
+    "en": "We shouldn't talk about AI as if it's a religion or a sci-fi movie. We should treat it with scientific rigor and grounded seriousness.",
+    "zh": "我们不该把 AI 当成宗教或科幻电影来谈论，而应该以科学的严谨和脚踏实地的严肃态度去对待它。",
+    "source": "Machines of Loving Grace",
+    "date": "2024-10",
+    "url": "https://darioamodei.com/machines-of-loving-grace",
+    "mood": "calm",
+    "tags": ["科学严谨", "反炒作", "价值观"],
+    "almanac": {
+      "yi": "少看情绪热帖，多读一手长文",
+      "ji": "被夸张标题牵着鼻子走"
+    }
+  },
+  {
+    "id": "q006",
+    "en": "People always ask for flashy demos, but the real question is whether the model actually helps you do hard, messy work reliably.",
+    "zh": "大家总想要炫酷的演示，但真正的问题在于：这个模型能不能在复杂又混乱的真实工作里稳定帮上忙。",
+    "source": "Lex Fridman Podcast #452",
+    "date": "2024-11",
+    "url": "https://lexfridman.com/dario-amodei/",
+    "mood": "shrug",
+    "tags": ["实用主义", "冷幽默", "产品观"],
+    "almanac": {
+      "yi": "把手头一个具体难题先解决掉",
+      "ji": "只看跑分和发布会魔术"
+    }
+  }
+]
