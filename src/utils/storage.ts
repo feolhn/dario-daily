@@ -230,3 +230,36 @@ export async function addQuoteReaction(
 export function getTotalReactions(reactions: Partial<Record<string, number>>): number {
   return Object.values(reactions).reduce<number>((sum, n) => sum + (n ?? 0), 0);
 }
+
+const VISIT_SESSION_KEY = 'dario_daily_visited_v1';
+const LOCAL_VISITS_KEY = 'dario_daily_local_visits_v1';
+
+/** 记录或读取全站访客数（同一会话只计一次，避免刷新刷票） */
+export async function trackVisit(): Promise<number | null> {
+  let alreadyCounted = false;
+  try {
+    alreadyCounted = sessionStorage.getItem(VISIT_SESSION_KEY) === '1';
+  } catch {
+    // ignore
+  }
+
+  if (!local) {
+    try {
+      const data = await api('stats', alreadyCounted ? undefined : {});
+      if (!alreadyCounted) {
+        try { sessionStorage.setItem(VISIT_SESSION_KEY, '1'); } catch { /* ignore */ }
+      }
+      return typeof data.visits === 'number' ? data.visits : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const current = Number(read(LOCAL_VISITS_KEY) || '42');
+  const next = alreadyCounted ? current : current + 1;
+  if (!alreadyCounted) {
+    write(LOCAL_VISITS_KEY, String(next));
+    try { sessionStorage.setItem(VISIT_SESSION_KEY, '1'); } catch { /* ignore */ }
+  }
+  return next;
+}

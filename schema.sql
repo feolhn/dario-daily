@@ -24,3 +24,13 @@ CREATE TABLE IF NOT EXISTS quote_reactions (
   count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (quote_id, mood)
 );
+
+CREATE TABLE IF NOT EXISTS nicknames (
+  key TEXT PRIMARY KEY,
+  owner TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS site_stats (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0
+);

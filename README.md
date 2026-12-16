@@ -29,11 +29,9 @@ pnpm dev
 1. 在 Cloudflare Dashboard 连接 GitHub 仓库 `feolhn/dario-daily`：
    - Build command: `pnpm build`
    - Build output directory: `dist`
-2. 创建一个 Cloudflare D1 数据库（如 `dario-daily-db`），执行 `schema.sql` 建表：
-   ```bash
-   npx wrangler d1 execute dario-daily-db --remote --file=./schema.sql
-   ```
-3. 在 Cloudflare Pages 项目的 **Settings → Bindings** 添加 D1 绑定，Variable name 填 `DB`，重新部署即可自动切换为全站云端评论与贴纸同步。
+2. 在 D1 后台选择已有数据库或新建数据库，在 Console 中执行 `schema.sql` 的建表语句。已有表和数据会保留。
+3. 本项目由 Pages 后台管理部署配置。在 **Settings → Bindings** 把生产环境的 D1 数据库绑定为 `DB`，预览环境建议另绑已建表的测试库。保存后重新部署。
+4. 访问 `/api/quotes/q001`，应返回包含 `comments` 和 `quoteReactions` 的 JSON。若返回 503，请检查当前环境的 DB 绑定。
 
 ## 匿名花名
 

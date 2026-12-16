@@ -11,6 +11,7 @@ import {
   getOrCreateIdentity,
   getTotalReactions,
   postComment,
+  trackVisit,
 } from './utils/storage';
 
 const quotes = rawQuotes as Quote[];
@@ -21,20 +22,54 @@ function getDailyIndex(total: number): number {
   return seed % total;
 }
 
+function getInitialQuoteIndex(): number {
+  try {
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (q) {
+      const idx = quotes.findIndex((item) => item.id === q);
+      if (idx >= 0) return idx;
+    }
+  } catch {
+    // ignore
+  }
+  return getDailyIndex(quotes.length);
+}
+
 type ViewTab = 'today' | 'archive' | 'submit';
 
 export const App: React.FC = () => {
   const [lang, setLang] = useState<DisplayLang>('both');
-  const [quoteIdx, setQuoteIdx] = useState<number>(() => getDailyIndex(quotes.length));
-  return <QuotePage key={quoteIdx} {...{ quoteIdx, setQuoteIdx, lang, setLang }} />;
+  const [quoteIdx, setQuoteIdx] = useState<number>(getInitialQuoteIndex);
+  const [visits, setVisits] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    trackVisit().then((count) => {
+      if (active && count !== null) setVisits(count);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function selectQuote(idx?: number) {
+    const url = new URL(window.location.href);
+    if (idx === undefined) url.searchParams.delete('q');
+    else url.searchParams.set('q', quotes[idx].id);
+    window.history.replaceState(window.history.state, '', url);
+    setQuoteIdx(idx ?? getDailyIndex(quotes.length));
+  }
+
+  return <QuotePage key={quoteIdx} {...{ quoteIdx, selectQuote, lang, setLang, visits }} />;
 };
 
 // A different quote gets fresh comments, drafts and pending requests.
-function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
+function QuotePage({ quoteIdx, selectQuote, lang, setLang, visits }: {
   quoteIdx: number;
-  setQuoteIdx: (idx: number) => void;
+  selectQuote: (idx?: number) => void;
   lang: DisplayLang;
   setLang: (lang: DisplayLang) => void;
+  visits: number | null;
 }) {
   const [tab, setTab] = useState<ViewTab>('today');
   const [archiveMood, setArchiveMood] = useState<DarioMood | 'all'>('all');
@@ -45,6 +80,7 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
   const [storageMode, setStorageMode] = useState<'cloud' | 'local' | 'loading' | 'error'>('loading');
 
   const [shareOpen, setShareOpen] = useState(false);
+  const [shareComment, setShareComment] = useState<CommentItem | undefined>(undefined);
   const [copiedToast, setCopiedToast] = useState(false);
 
   const currentQuote = quotes[quoteIdx] ?? quotes[0];
@@ -73,7 +109,7 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
   }, [comments]);
 
   const goToday = () => {
-    setQuoteIdx(getDailyIndex(quotes.length));
+    selectQuote();
     setTab('today');
     window.scrollTo({ top: 0 });
   };
@@ -84,7 +120,7 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
     while (next === quoteIdx) {
       next = Math.floor(Math.random() * quotes.length);
     }
-    setQuoteIdx(next);
+    selectQuote(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -185,6 +221,12 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
       </header>
 
       <main className="main-container">
+        {visits !== null && (
+          <div className="visitor-strip">
+            <span className="visitor-dot" aria-hidden="true" />
+            <span>已有 <strong>{visits.toLocaleString()}</strong> 人次来此精神学习</span>
+          </div>
+        )}
         {tab === 'today' && (
           <>
             {/* 仿 Anthropic 重大发布 Hero 卡片 */}
@@ -262,7 +304,10 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
                 <button
                   type="button"
                   className="pill-btn secondary"
-                  onClick={() => setShareOpen(true)}
+                  onClick={() => {
+                    setShareComment(undefined);
+                    setShareOpen(true);
+                  }}
                 >
                   生成分享图
                 </button>
@@ -307,6 +352,10 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
               onIdentityChange={setIdentity}
               onSubmitComment={handleSubmitComment}
               onReactComment={handleReactComment}
+              onShareComment={(comment) => {
+                setShareComment(comment);
+                setShareOpen(true);
+              }}
             /> : storageMode === 'loading' ? <p>评论加载中…</p> : (
               <p role="alert">评论加载失败，<button className="text-btn" onClick={() => window.location.reload()}>刷新重试</button></p>
             )}
@@ -358,7 +407,7 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
                         type="button"
                         className="text-btn"
                         onClick={() => {
-                          setQuoteIdx(idx);
+                          selectQuote(idx);
                           setTab('today');
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
@@ -428,7 +477,11 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
           quote={currentQuote}
           lang={lang}
           topComment={topComment}
-          onClose={() => setShareOpen(false)}
+          comment={shareComment}
+          onClose={() => {
+            setShareOpen(false);
+            setShareComment(undefined);
+          }}
         />
       )}
     </div>
