@@ -1,86 +1,282 @@
 [
   {
     "id": "q001",
-    "en": "I think it is plausible that powerful AI will allow us to compress the progress that human biologists would have achieved over the next 50-100 years into 5-10 years.",
-    "zh": "我认为强大的 AI 极有可能让我们把人类生物学家原本需要 50 到 100 年才能取得的进展，压缩到 5 到 10 年内完成。",
+    "en": "I think that most people are underestimating just how radical the upside of AI could be, just as I think most people are underestimating how bad the risks could be.",
+    "zh": "我想，多数人既低估了 AI 能好到什么地步，也低估了它可能坏到什么地步。",
     "source": "Machines of Loving Grace",
     "date": "2024-10",
-    "url": "https://darioamodei.com/machines-of-loving-grace",
+    "url": "https://www.darioamodei.com/machines-of-loving-grace",
     "mood": "optimistic",
-    "tags": ["生物医学", "压缩世纪", "乐观愿景"],
+    "tags": ["乐观", "风险", "不确定性"],
     "almanac": {
-      "yi": "重读一遍《Machines of Loving Grace》",
-      "ji": "对未来十年失去想象力"
+      "yi": "同时备好香槟和灭火器",
+      "ji": "只挑爱听的那一半听"
     }
   },
   {
     "id": "q002",
-    "en": "Think of it as a 'country of geniuses in a datacenter.'",
-    "zh": "你可以把它想象成「数据中心里的天才之国」。",
+    "en": "Each of these million copies can act independently on unrelated tasks, or if needed can all work together in the same way humans would collaborate, perhaps with different subpopulations fine-tuned to be especially good at particular tasks. We could summarize this as a “country of geniuses in a datacenter”.",
+    "zh": "这百万个副本，每一个都能独立处理互不相干的任务；需要时，也能像人类那样协作，甚至分化出专攻某些领域的子人群。一言以蔽之：一座“数据中心里的天才之国”。",
     "source": "Machines of Loving Grace",
     "date": "2024-10",
-    "url": "https://darioamodei.com/machines-of-loving-grace",
+    "url": "https://www.darioamodei.com/machines-of-loving-grace",
     "mood": "visionary",
-    "tags": ["天才之国", "AGI", "经典比喻"],
+    "tags": ["强大AI", "算力", "天才之国"],
     "almanac": {
-      "yi": "把复杂问题拆给 Claude 慢慢聊",
-      "ji": "把 AGI 只当成高级聊天机器人"
+      "yi": "给数据中心起个国名",
+      "ji": "把算力当成许愿池"
     }
   },
   {
     "id": "q003",
-    "en": "We are entering a rite of passage, both turbulent and inevitable, which will test who we are as a species.",
-    "zh": "我们正在步入一场既动荡又不可避免的成人礼，它将检验我们作为人类这一物种究竟是谁。",
+    "en": "At the end of it all, there has to be something we’re fighting for, some positive-sum outcome where everyone is better off, something to rally people to rise above their squabbles and confront the challenges ahead. Fear is one kind of motivator, but it’s not enough: we need hope as well.",
+    "zh": "归根结底，总得有一样东西值得我们为之而战：一个所有人都能受益的正和结果，一面能让人们放下争执、共同迎战的旗帜。恐惧是一种动力，但还不够——我们同样需要希望。",
     "source": "Machines of Loving Grace",
     "date": "2024-10",
-    "url": "https://darioamodei.com/machines-of-loving-grace",
-    "mood": "worried",
-    "tags": ["AI 安全", "人类命运", "风险"],
+    "url": "https://www.darioamodei.com/machines-of-loving-grace",
+    "mood": "calm",
+    "tags": ["希望", "恐惧", "正和"],
     "almanac": {
-      "yi": "冷静思考对齐与护栏",
-      "ji": "一边裸奔一边祈祷没事"
+      "yi": "带着希望去上班",
+      "ji": "靠恐惧开一整天的会"
     }
   },
   {
     "id": "q004",
-    "en": "The scaling laws are remarkably smooth and predictable, almost like a law of physics.",
-    "zh": "Scaling Laws 平滑且可预测得惊人，几乎就像一条物理学定律。",
-    "source": "Dwarkesh Podcast",
-    "date": "2023-08",
-    "url": "https://www.dwarkeshpatel.com/p/dario-amodei",
+    "en": "We are thus in a race between interpretability and model intelligence. It is not an all-or-nothing matter: as we’ve seen, every advance in interpretability quantitatively increases our ability to look inside models and diagnose their problems.",
+    "zh": "于是，我们正身处一场可解释性与模型智能之间的赛跑。这不是全有或全无的事：正如我们所见，每一次可解释性的进步，都会实打实地增强我们看进模型内部、诊断其问题的能力。",
+    "source": "The Urgency of Interpretability",
+    "date": "2025-04",
+    "url": "https://darioamodei.com/post/the-urgency-of-interpretability",
     "mood": "geek",
-    "tags": ["Scaling Law", "物理直觉", "算力"],
+    "tags": ["可解释性", "对齐", "竞速"],
     "almanac": {
-      "yi": "相信底层规律与长期复利",
-      "ji": "追逐花哨但没有根基的噱头"
+      "yi": "给模型做一次脑部体检",
+      "ji": "蒙着眼睛踩油门"
     }
   },
   {
     "id": "q005",
-    "en": "We shouldn't talk about AI as if it's a religion or a sci-fi movie. We should treat it with scientific rigor and grounded seriousness.",
-    "zh": "我们不该把 AI 当成宗教或科幻电影来谈论，而应该以科学的严谨和脚踏实地的严肃态度去对待它。",
-    "source": "Machines of Loving Grace",
-    "date": "2024-10",
-    "url": "https://darioamodei.com/machines-of-loving-grace",
-    "mood": "calm",
-    "tags": ["科学严谨", "反炒作", "价值观"],
+    "en": "Without intervention, it’s hard to imagine that there won’t be some significant job impact there. And my worry is that it will be broad, and it will be faster than what we’ve seen with previous technology.",
+    "zh": "若不加干预，很难想象就业不会受到显著冲击。我担心，这种冲击会波及甚广，速度也会比以往任何技术变革更快。",
+    "source": "60 Minutes",
+    "date": "2025-11",
+    "url": "https://www.cbsnews.com/news/anthropic-ceo-dario-amodei-warning-of-ai-potential-dangers-60-minutes-transcript/",
+    "mood": "worried",
+    "tags": ["就业", "白领", "技术冲击"],
     "almanac": {
-      "yi": "少看情绪热帖，多读一手长文",
-      "ji": "被夸张标题牵着鼻子走"
+      "yi": "重读自己的岗位说明书",
+      "ji": "假装变化只发生在别人身上"
     }
   },
   {
     "id": "q006",
-    "en": "People always ask for flashy demos, but the real question is whether the model actually helps you do hard, messy work reliably.",
-    "zh": "大家总想要炫酷的演示，但真正的问题在于：这个模型能不能在复杂又混乱的真实工作里稳定帮上忙。",
+    "en": "If AGI is some discrete or separate thing, which is the way people often talk about it, then it’s a meaningless buzzword.",
+    "zh": "如果 AGI 是某个离散的、独立的时刻——人们通常就是这么谈它的——那它不过是个毫无意义的流行词。",
     "source": "Lex Fridman Podcast #452",
     "date": "2024-11",
-    "url": "https://lexfridman.com/dario-amodei/",
+    "url": "https://lexfridman.com/dario-amodei-transcript/",
     "mood": "shrug",
-    "tags": ["实用主义", "冷幽默", "产品观"],
+    "tags": ["AGI", "流行词", "祛魅"],
     "almanac": {
-      "yi": "把手头一个具体难题先解决掉",
-      "ji": "只看跑分和发布会魔术"
+      "yi": "给术语泼一盆冷水",
+      "ji": "用新缩写冒充新世界"
+    }
+  },
+  {
+    "id": "q007",
+    "en": "I’ve seen the movie enough times, I’ve seen the story happen for enough times to really believe that probably the scaling is going to continue, and that there’s some magic to it that we haven’t really explained on a theoretical basis yet.",
+    "zh": "这部电影我看了足够多遍，这个故事我见过足够多次真实上演，以至于我真的相信：规模扩张大概率会继续；而其中有一种魔法，我们至今还没能在理论上解释清楚。",
+    "source": "Lex Fridman Podcast #452",
+    "date": "2024-11",
+    "url": "https://lexfridman.com/dario-amodei-transcript/",
+    "mood": "geek",
+    "tags": ["Scaling Law", "经验", "理论"],
+    "almanac": {
+      "yi": "重看一遍那条悄悄生效的曲线",
+      "ji": "把解释不了的一律叫作魔法"
+    }
+  },
+  {
+    "id": "q008",
+    "en": "Even a new country of geniuses would hit up against these limits. Intelligence may be very powerful, but it isn’t magic fairy dust.",
+    "zh": "哪怕是一个“天才之国”，也会撞上这些限制。智能可以非常强大，但它不是撒哪儿哪儿灵的魔法仙尘。",
+    "source": "Machines of Loving Grace",
+    "date": "2024-10",
+    "url": "https://www.darioamodei.com/machines-of-loving-grace",
+    "mood": "geek",
+    "tags": ["智能", "物理极限", "祛魅"],
+    "almanac": {
+      "yi": "算一算物理常数",
+      "ji": "把智能当许愿术"
+    }
+  },
+  {
+    "id": "q009",
+    "en": "I think there are still worlds where it doesn’t happen in 100 years. The number of those worlds is rapidly decreasing. We are rapidly running out of truly convincing blockers, truly compelling reasons why this will not happen in the next few years.",
+    "zh": "我仍能想象，一个强大 AI 百年都不来的世界。但这样的世界正迅速减少：那些真正有分量的拦路虎，那些足以解释它为何不会在未来几年内出现的理由，正被我们迅速耗尽。",
+    "source": "Lex Fridman Podcast #452",
+    "date": "2024-11",
+    "url": "https://lexfridman.com/dario-amodei-transcript/",
+    "mood": "visionary",
+    "tags": ["AGI", "时间表", "指数曲线"],
+    "almanac": {
+      "yi": "清点还剩几块拦路石",
+      "ji": "等一个万无一失的时刻"
+    }
+  },
+  {
+    "id": "q010",
+    "en": "Humanity has been protected by the fact that the overlap between really smart, well-educated people and people who want to do really horrific things has generally been small.",
+    "zh": "人类一直受到一种保护：真正聪明、受过良好教育的人，和真想干可怕之事的人，交集一向很小。",
+    "source": "Lex Fridman Podcast #452",
+    "date": "2024-11",
+    "url": "https://lexfridman.com/dario-amodei-transcript/",
+    "mood": "worried",
+    "tags": ["AI安全", "滥用", "能力"],
+    "almanac": {
+      "yi": "查一查能力与动机的交集",
+      "ji": "默认聪明人就天然向善"
+    }
+  },
+  {
+    "id": "q011",
+    "en": "My basic prediction is that AI-enabled biology and medicine will allow us to compress the progress that human biologists would have achieved over the next 50-100 years into 5-10 years.",
+    "zh": "我的基本预测是：AI 赋能的生物学与医学，会让我们把人类生物学家原本要用 50 到 100 年才能取得的进展，压缩到 5 到 10 年里完成。",
+    "source": "Machines of Loving Grace",
+    "date": "2024-10",
+    "url": "https://www.darioamodei.com/machines-of-loving-grace",
+    "mood": "optimistic",
+    "tags": ["生物医学", "压缩21世纪", "科学加速"],
+    "almanac": {
+      "yi": "把五十年排进这张周历",
+      "ji": "用“还早”安慰今天的拖延"
+    }
+  },
+  {
+    "id": "q012",
+    "en": "We can’t stop the bus, but we can steer it. In the past I’ve written about the importance of deploying AI in a way that is positive for the world, and of ensuring that democracies build and wield the technology before autocracies do.",
+    "zh": "我们无法让这辆巴士停下，但我们可以把握方向。过去我写过：要以对世界有益的方式部署 AI，要确保民主国家先于威权国家建造并驾驭这项技术。",
+    "source": "The Urgency of Interpretability",
+    "date": "2025-04",
+    "url": "https://darioamodei.com/post/the-urgency-of-interpretability",
+    "mood": "calm",
+    "tags": ["治理", "方向盘", "选择"],
+    "almanac": {
+      "yi": "握紧方向盘",
+      "ji": "只抱怨车太快，却不碰方向盘"
+    }
+  },
+  {
+    "id": "q013",
+    "en": "I am optimistic about meaning. I worry about economics and the concentration of power. That’s actually what I worry about more, the abuse of power.",
+    "zh": "在意义这件事上，我是乐观的。我担心经济，担心权力集中。其实，我更担心的是权力的滥用。",
+    "source": "Lex Fridman Podcast #452",
+    "date": "2024-11",
+    "url": "https://lexfridman.com/dario-amodei-transcript/",
+    "mood": "worried",
+    "tags": ["权力集中", "意义", "经济"],
+    "almanac": {
+      "yi": "问一句：权力该听谁的",
+      "ji": "把“我是为你好”当授权书"
+    }
+  },
+  {
+    "id": "q014",
+    "en": "So I think everything we’ve seen so far is compatible with the idea that there’s one fast exponential that’s the capability of the model. Then there’s another fast exponential that’s downstream of that, which is the diffusion of the model into the economy.",
+    "zh": "所以我认为，迄今我们看到的一切，都符合这样一个图景：有一条很快的指数曲线，是模型的能力；还有另一条同样很快的指数曲线，在它的下游，是模型向经济的扩散。",
+    "source": "Dwarkesh Podcast",
+    "date": "2026-02",
+    "url": "https://www.dwarkesh.com/p/dario-amodei-2",
+    "mood": "geek",
+    "tags": ["指数增长", "经济扩散", "双曲线"],
+    "almanac": {
+      "yi": "给两条曲线各画一张图",
+      "ji": "把模型发布当成世界已经改变"
+    }
+  },
+  {
+    "id": "q015",
+    "en": "There will definitely be more powerful models coming from us than the models that exist today. That is certain. Or if there aren’t, we’ve deeply failed as a company.",
+    "zh": "未来从我们手里出来的模型，一定会比今天现有的模型更强。这一点板上钉钉。要是没有，那就是我们这家公司彻底失败了。",
+    "source": "Lex Fridman Podcast #452",
+    "date": "2024-11",
+    "url": "https://lexfridman.com/dario-amodei-transcript/",
+    "mood": "shrug",
+    "tags": ["Scaling Law", "研发", "冷幽默"],
+    "almanac": {
+      "yi": "把产品发布当作及格线",
+      "ji": "用“友商还没做出来”当护身符"
+    }
+  },
+  {
+    "id": "q016",
+    "en": "So I think we should be thinking about this middle world where things are extremely fast, but not instant, where they take time because of economic diffusion, because of the need to close the loop.",
+    "zh": "所以我认为，我们应当去想象这样一个中间世界：一切都极快，却并非瞬间发生；它需要时间——因为经济扩散，因为要跑通闭环。",
+    "source": "Dwarkesh Podcast",
+    "date": "2026-02",
+    "url": "https://www.dwarkesh.com/p/dario-amodei-2",
+    "mood": "calm",
+    "tags": ["技术扩散", "经济", "中间世界"],
+    "almanac": {
+      "yi": "给“马上”加个时区",
+      "ji": "以为改完 PPT，世界就刷新"
+    }
+  },
+  {
+    "id": "q017",
+    "en": "I am very concerned about deploying such systems without a better handle on interpretability. These systems will be absolutely central to the economy, technology, and national security, and will be capable of so much autonomy that I consider it basically unacceptable for humanity to be totally ignorant of how they work.",
+    "zh": "在还不能更好地把握可解释性时，就部署这样的系统，让我非常担忧。这些系统将处在经济、技术和国家安全的核心，拥有如此强的自主能力；若人类对它们如何运作一无所知，我认为这基本不可接受。",
+    "source": "The Urgency of Interpretability",
+    "date": "2025-04",
+    "url": "https://darioamodei.com/post/the-urgency-of-interpretability",
+    "mood": "worried",
+    "tags": ["可解释性", "自主性", "国家安全"],
+    "almanac": {
+      "yi": "先看仪表盘，再踩油门",
+      "ji": "对黑箱说“我信任你”"
+    }
+  },
+  {
+    "id": "q018",
+    "en": "Most people are not the best in the world at anything, and it doesn’t seem to bother them particularly much. Of course today they can still contribute through comparative advantage, and may derive meaning from the economic value they produce, but people also greatly enjoy activities that produce no economic value.",
+    "zh": "多数人并不是世界上任何一件事的最强者，可这似乎并不怎么困扰他们。今天，人们当然仍能凭比较优势作出贡献，也可以从自己创造的经济价值中获得意义；但人们也深深享受那些不产生经济价值的事。",
+    "source": "Machines of Loving Grace",
+    "date": "2024-10",
+    "url": "https://www.darioamodei.com/machines-of-loving-grace",
+    "mood": "calm",
+    "tags": ["意义", "工作", "比较优势"],
+    "almanac": {
+      "yi": "做一件不发朋友圈的小事",
+      "ji": "拿经济产出给人生估值"
+    }
+  },
+  {
+    "id": "q019",
+    "en": "The years in front of us will be impossibly hard, asking more of us than we think we can give. But in my time as a researcher, leader, and citizen, I have seen enough courage and nobility to believe that we can win…",
+    "zh": "未来的岁月会难以想象地艰难，会向我们索求自以为给不起的东西。但作为研究者、领导者和公民，我在这些年里见过足够的勇气与高贵品格，让我相信：我们能赢……",
+    "source": "The Adolescence of Technology",
+    "date": "2026-01",
+    "url": "https://www.darioamodei.com/essay/the-adolescence-of-technology",
+    "mood": "optimistic",
+    "tags": ["勇气", "人类", "信念"],
+    "almanac": {
+      "yi": "在难熬的年份攒一点勇气",
+      "ji": "把悲观当成清醒"
+    }
+  },
+  {
+    "id": "q020",
+    "en": "Whether we survive that test and go on to build the beautiful society described in Machines of Loving Grace, or succumb to slavery and destruction, will depend on our character and our determination as a species, our spirit and our soul.",
+    "zh": "我们能否通过这场考验，进而建成《Machines of Loving Grace》中描绘的美好社会，还是陷入奴役与毁灭，将取决于我们作为一个物种的品格与决心，我们的精神与灵魂。",
+    "source": "The Adolescence of Technology",
+    "date": "2026-01",
+    "url": "https://www.darioamodei.com/essay/the-adolescence-of-technology",
+    "mood": "visionary",
+    "tags": ["文明", "人类考验", "选择"],
+    "almanac": {
+      "yi": "认真回答这道文明级大题",
+      "ji": "把毁灭当成别人的剧本"
     }
   }
 ]
