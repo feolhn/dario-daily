@@ -13,6 +13,7 @@ interface CommentSectionProps {
   onIdentityChange: (next: UserIdentity) => void;
   onSubmitComment: (content: string) => Promise<void>;
   onReactComment: (commentId: string, emoji: CommentEmoji) => Promise<void>;
+  onShareComment: (comment: CommentItem) => void;
 }
 
 const POET_THRESHOLD = 15;
@@ -23,6 +24,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   onIdentityChange,
   onSubmitComment,
   onReactComment,
+  onShareComment,
 }) => {
   const [error, setError] = useState('');
   const [draft, setDraft] = useState('');
@@ -158,13 +160,13 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
             setEditingIdentity((v) => !v);
           }}
         >
-          {editingIdentity ? '收起' : '改花名 / 身份口令'}
+          {editingIdentity ? '收起' : '抢注好花名 / 身份口令'}
         </button>
       </div>
 
       {editingIdentity && (
         <div className="identity-drawer">
-          <p className="identity-tip">保存或首次发言后花名归你专用。请备份新版口令，勿分享给他人。</p>
+          <p className="identity-tip">全站唯一花名，好 ID 先到先得！保存或首次发言后即归你专用，请私下备份口令。</p>
           <div className="identity-row">
             <input
               type="text"
@@ -284,6 +286,14 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                     }
                   >
                     + 贴 Dario 表情
+                  </button>
+
+                  <button
+                    type="button"
+                    className="comment-share-btn"
+                    onClick={() => onShareComment(comment)}
+                  >
+                    分享卡片
                   </button>
                 </div>
 

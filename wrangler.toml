@@ -2,9 +2,5 @@ name = "dario-daily"
 compatibility_date = "2025-01-01"
 pages_build_output_dir = "dist"
 
-# 在 Cloudflare Dashboard 创建 D1 数据库后，将 database_id 替换为真实 ID
-# 并在 Pages 项目的 Settings -> Bindings 里绑定变量名 DB
-[[d1_databases]]
-binding = "DB"
-database_name = "dario-daily-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+# D1 数据库请在 Cloudflare Pages Dashboard -> Settings -> Bindings 中绑定
+# Variable name: DB，无需在此硬编码 database_id（避免暴露 UUID 或触发校验失败）

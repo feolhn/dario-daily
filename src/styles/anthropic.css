@@ -716,6 +716,19 @@ button {
   border-color: var(--ink-primary);
 }
 
+.comment-share-btn {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 5px 4px;
+  font-size: 12px;
+}
+
+.comment-share-btn:hover {
+  color: var(--accent);
+}
+
 /* 长按 / 点击弹出的 Dario 贴纸盘 */
 .sticker-picker {
   margin-top: 12px;

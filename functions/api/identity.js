@@ -21,6 +21,9 @@ export async function claimName(db, body, restore = false) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!env.DB) {
+    return Response.json({ error: 'D1 binding DB not configured' }, { status: 503 });
+  }
   const body = await request.json().catch(() => null);
   const result = await claimName(env.DB, body, body?.restore === true);
   return result instanceof Response ? result : Response.json({ name: result.name });
