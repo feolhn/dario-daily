@@ -35,6 +35,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   const [nameInput, setNameInput] = useState(identity.name);
   const [importInput, setImportInput] = useState('');
   const [identityTip, setIdentityTip] = useState('');
+  const [revealedCode, setRevealedCode] = useState('');
 
   const pressTimerRef = useRef<number | null>(null);
 
@@ -104,22 +105,26 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 
   const handleCopyCode = async () => {
     setSaving(true);
+    let current = identity;
     try {
-      await saveIdentity(identity);
-    } catch {
-      setIdentityTip('请先成功保存花名，再复制口令');
+      current = await saveIdentity({ ...identity, name: nameInput || identity.name });
+      onIdentityChange(current);
+      setNameInput(current.name);
+    } catch (err) {
+      setIdentityTip(err instanceof Error && err.message || '请先成功保存花名，再复制口令');
       return;
     } finally {
       setSaving(false);
     }
-    const code = exportIdentityCode(identity);
+    const code = exportIdentityCode(current);
     try {
       await navigator.clipboard.writeText(code);
-      setIdentityTip('身份口令已复制，换手机可粘贴恢复');
+      setRevealedCode('');
+      setIdentityTip('身份口令已复制到剪贴板，请妥善保存（换手机时粘贴到下方即可恢复）');
     } catch {
-      setIdentityTip(`你的口令：${code}`);
+      setRevealedCode(code);
+      setIdentityTip('自动复制失败，请长按下方口令框手动复制保存');
     }
-    setTimeout(() => setIdentityTip(''), 3000);
   };
 
   return (
@@ -157,7 +162,13 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           className="text-btn"
           onClick={() => {
             setNameInput(identity.name);
-            setEditingIdentity((v) => !v);
+            setEditingIdentity((v) => {
+              if (v) {
+                setRevealedCode('');
+                setIdentityTip('');
+              }
+              return !v;
+            });
           }}
         >
           {editingIdentity ? '收起' : '抢注好花名 / 身份口令'}
@@ -181,10 +192,25 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
             </button>
           </div>
           <div className="identity-row">
-            <button type="button" className="text-btn" disabled={saving || submitting} onClick={handleCopyCode}>
-              保存当前花名并复制身份口令
+            <button
+              type="button"
+              className="pill-btn secondary identity-copy-btn"
+              disabled={saving || submitting}
+              onClick={handleCopyCode}
+            >
+              复制我的身份口令（换机恢复用）
             </button>
           </div>
+          {revealedCode && (
+            <input
+              type="text"
+              readOnly
+              value={revealedCode}
+              onFocus={(e) => e.currentTarget.select()}
+              className="text-input identity-code-box"
+              aria-label="我的身份口令"
+            />
+          )}
           <div className="identity-row">
             <input
               type="password"
