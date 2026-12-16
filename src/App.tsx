@@ -17,22 +17,32 @@ const quotes = rawQuotes as Quote[];
 
 function getDailyIndex(total: number): number {
   const now = new Date();
-  const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const seed = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
   return seed % total;
 }
 
 type ViewTab = 'today' | 'archive' | 'submit';
 
 export const App: React.FC = () => {
-  const [tab, setTab] = useState<ViewTab>('today');
   const [lang, setLang] = useState<DisplayLang>('both');
   const [quoteIdx, setQuoteIdx] = useState<number>(() => getDailyIndex(quotes.length));
+  return <QuotePage key={quoteIdx} {...{ quoteIdx, setQuoteIdx, lang, setLang }} />;
+};
+
+// A different quote gets fresh comments, drafts and pending requests.
+function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
+  quoteIdx: number;
+  setQuoteIdx: (idx: number) => void;
+  lang: DisplayLang;
+  setLang: (lang: DisplayLang) => void;
+}) {
+  const [tab, setTab] = useState<ViewTab>('today');
   const [archiveMood, setArchiveMood] = useState<DarioMood | 'all'>('all');
 
   const [identity, setIdentity] = useState<UserIdentity>(() => getOrCreateIdentity());
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [quoteReactions, setQuoteReactions] = useState<Partial<Record<DarioMood, number>>>({});
-  const [storageMode, setStorageMode] = useState<'cloud' | 'local'>('local');
+  const [storageMode, setStorageMode] = useState<'cloud' | 'local' | 'loading' | 'error'>('loading');
 
   const [shareOpen, setShareOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
@@ -47,6 +57,8 @@ export const App: React.FC = () => {
       setComments(res.comments);
       setQuoteReactions(res.quoteReactions);
       setStorageMode(res.mode);
+    }).catch(() => {
+      if (active) setStorageMode('error');
     });
     return () => {
       active = false;
@@ -59,6 +71,12 @@ export const App: React.FC = () => {
       (a, b) => getTotalReactions(b.reactions) - getTotalReactions(a.reactions),
     )[0];
   }, [comments]);
+
+  const goToday = () => {
+    setQuoteIdx(getDailyIndex(quotes.length));
+    setTab('today');
+    window.scrollTo({ top: 0 });
+  };
 
   const handleRandomQuote = () => {
     if (quotes.length <= 1) return;
@@ -74,19 +92,22 @@ export const App: React.FC = () => {
     const text =
       lang === 'en'
         ? `"${currentQuote.en}" — Dario Amodei (${currentQuote.source})\n${currentQuote.url}`
-        : `「${currentQuote.zh}」\n${currentQuote.en}\n— Dario Amodei · ${currentQuote.source}\n${currentQuote.url}`;
+        : `「${currentQuote.zh}」${lang === 'both' ? '\n' + currentQuote.en : ''}\n— Dario Amodei · ${currentQuote.source}\n${currentQuote.url}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopiedToast(true);
       setTimeout(() => setCopiedToast(false), 2000);
     } catch {
-      // ignore
+      window.alert('复制失败，请手动选择语录复制');
     }
   };
 
   const handleReactQuote = async (mood: DarioMood) => {
-    const updated = await addQuoteReaction(currentQuote.id, mood);
-    setQuoteReactions(updated);
+    try {
+      setQuoteReactions(await addQuoteReaction(currentQuote.id, mood));
+    } catch {
+      window.alert('表态失败，请重试');
+    }
   };
 
   const handleSubmitComment = async (content: string) => {
@@ -106,6 +127,7 @@ export const App: React.FC = () => {
     return quotes.filter((q) => q.mood === archiveMood);
   }, [archiveMood]);
 
+  const ready = storageMode === 'local' || storageMode === 'cloud';
   const totalQuoteVotes = getTotalReactions(quoteReactions);
 
   return (
@@ -116,7 +138,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="brand-mark"
-            onClick={() => setTab('today')}
+            onClick={goToday}
             aria-label="DAXUAN 首页"
           >
             <span className="brand-word">DAXUAN</span>
@@ -127,7 +149,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               className={`nav-link ${tab === 'today' ? 'active' : ''}`}
-              onClick={() => setTab('today')}
+              onClick={goToday}
             >
               Today
             </button>
@@ -265,6 +287,7 @@ export const App: React.FC = () => {
                         key={m.id}
                         type="button"
                         className="meter-btn"
+                        disabled={!ready}
                         onClick={() => handleReactQuote(m.id)}
                       >
                         <DarioSticker mood={m.id} size={34} />
@@ -278,13 +301,15 @@ export const App: React.FC = () => {
             </article>
 
             {/* 社区锐评与长按 Dario 表情贴纸 */}
-            <CommentSection
+            {ready ? <CommentSection
               comments={comments}
               identity={identity}
               onIdentityChange={setIdentity}
               onSubmitComment={handleSubmitComment}
               onReactComment={handleReactComment}
-            />
+            /> : storageMode === 'loading' ? <p>评论加载中…</p> : (
+              <p role="alert">评论加载失败，<button className="text-btn" onClick={() => window.location.reload()}>刷新重试</button></p>
+            )}
           </>
         )}
 
@@ -326,8 +351,8 @@ export const App: React.FC = () => {
                       <span className="eyebrow">{q.source} · {q.date}</span>
                       <DarioSticker mood={q.mood} size={40} />
                     </div>
-                    <p className="archive-zh">“{q.zh}”</p>
-                    <p className="archive-en">{q.en}</p>
+                    {lang !== 'en' && <p className="archive-zh">“{q.zh}”</p>}
+                    {lang !== 'zh' && <p className="archive-en">{q.en}</p>}
                     <div className="archive-card-foot">
                       <button
                         type="button"
@@ -393,7 +418,7 @@ export const App: React.FC = () => {
             </p>
           </div>
           <p className="footer-meta">
-            数据模式：{storageMode === 'cloud' ? 'Cloudflare D1 云端同步' : '本地预览模式'}
+            {{ cloud: '云端同步', local: '本地预览模式', loading: '加载中…', error: '暂时无法连接' }[storageMode]}
           </p>
         </div>
       </footer>

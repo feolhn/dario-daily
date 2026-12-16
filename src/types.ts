@@ -34,7 +34,6 @@ export interface Quote {
 export interface CommentItem {
   id: string;
   quoteId: string;
-  authorId: string;
   authorName: string;
   content: string;
   createdAt: string;

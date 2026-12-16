@@ -1,6 +1,7 @@
+/// <reference types="vite/client" />
 import type { CommentEmoji, CommentItem, DarioMood, UserIdentity } from '../types';
 
-const IDENTITY_KEY = 'dario_daily_identity_v1';
+const IDENTITY_KEY = 'dario_daily_identity_v2';
 const COMMENTS_KEY = 'dario_daily_comments_v2';
 const QUOTE_REACTIONS_KEY = 'dario_daily_quote_reactions_v1';
 
@@ -26,13 +27,28 @@ const FAN_NOUNS = [
   'AGI 观察员',
 ];
 
-function randomToken(): string {
-  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-  let out = 'dario-';
-  for (let i = 0; i < 6; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
+// Plain Vite is a local preview. Deployed builds always use the API.
+const local = import.meta.env.DEV;
+const memory = new Map<string, string>();
+function read(key: string) {
+  if (memory.has(key)) return memory.get(key);
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function write(key: string, value: string) {
+  try { localStorage.setItem(key, value); memory.delete(key); }
+  catch { memory.set(key, value); }
+}
+
+async function api(path: string, body?: object) {
+  const res = await fetch('/api/' + path, body && {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.headers.get('content-type')?.includes('application/json')) throw new Error();
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || '请求失败，请重试');
+  return data;
 }
 
 function randomFanName(): string {
@@ -43,49 +59,38 @@ function randomFanName(): string {
 
 export function getOrCreateIdentity(): UserIdentity {
   try {
-    const raw = localStorage.getItem(IDENTITY_KEY);
+    const raw = read(IDENTITY_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as UserIdentity;
-      if (parsed.id && parsed.name) return parsed;
+      if (/^[a-f0-9]{32}$/.test(parsed.id) && parsed.name) return parsed;
     }
   } catch {
     // ignore
   }
-  const identity: UserIdentity = {
-    id: randomToken(),
-    name: randomFanName(),
-  };
-  localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const id = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
+  const identity = { id, name: randomFanName().slice(0, 19) + '-' + Math.random().toString(36).slice(2, 6) };
+  write(IDENTITY_KEY, JSON.stringify(identity));
   return identity;
 }
 
-export function saveIdentity(identity: UserIdentity): UserIdentity {
-  const clean: UserIdentity = {
-    id: identity.id.trim() || randomToken(),
-    name: identity.name.trim().slice(0, 24) || randomFanName(),
-  };
-  localStorage.setItem(IDENTITY_KEY, JSON.stringify(clean));
-  return clean;
+export async function saveIdentity({ id, name }: UserIdentity, restore = false): Promise<UserIdentity> {
+  name = name.trim();
+  if (!name || !/^[a-f0-9]{32}$/.test(id)) throw new Error('请检查花名和新版身份口令');
+  if (!local) name = (await api('identity', { secret: id, name, restore })).name;
+  const identity = { id, name };
+  write(IDENTITY_KEY, JSON.stringify(identity));
+  return identity;
 }
 
 export function exportIdentityCode(identity: UserIdentity): string {
   return `${identity.id}::${identity.name}`;
 }
 
-export function importIdentityCode(code: string): UserIdentity | null {
-  const trimmed = code.trim();
-  if (!trimmed.includes('::')) return null;
-  const [id, ...rest] = trimmed.split('::');
-  const name = rest.join('::').trim();
-  if (!id || !name) return null;
-  return saveIdentity({ id, name });
-}
-
 const SEED_COMMENTS: CommentItem[] = [
   {
     id: 'seed-1',
     quoteId: 'q001',
-    authorId: 'dario-poet01',
     authorName: '深夜读论文的达学研究员',
     content: '香槟和灭火器同时备好，这就是达学精髓：一边看见星辰大海，一边系紧安全带。',
     createdAt: '2026-12-16T08:12:00.000Z',
@@ -94,7 +99,6 @@ const SEED_COMMENTS: CommentItem[] = [
   {
     id: 'seed-2',
     quoteId: 'q001',
-    authorId: 'dario-fan02',
     authorName: '正在对齐的 Claude 饲养员',
     content: '每次焦虑的时候打开《Machines of Loving Grace》，就像喝了一杯温热的燕麦拿铁。',
     createdAt: '2026-12-16T09:30:00.000Z',
@@ -103,7 +107,6 @@ const SEED_COMMENTS: CommentItem[] = [
   {
     id: 'seed-3',
     quoteId: 'q002',
-    authorId: 'dario-poet02',
     authorName: '数据中心里的天才之国居民',
     content: '“数据中心里的天才之国”绝对是 2024 年最浪漫也最让人脊背发凉的科技比喻，没有之一。',
     createdAt: '2026-12-16T10:05:00.000Z',
@@ -112,7 +115,6 @@ const SEED_COMMENTS: CommentItem[] = [
   {
     id: 'seed-4',
     quoteId: 'q005',
-    authorId: 'dario-guard01',
     authorName: '第 402 号安全护栏工',
     content: '看完这条默默打开了简历，然后顺手给 Dario 贴了个破防表情。',
     createdAt: '2026-12-16T11:20:00.000Z',
@@ -122,22 +124,22 @@ const SEED_COMMENTS: CommentItem[] = [
 
 function readLocalComments(): CommentItem[] {
   try {
-    const raw = localStorage.getItem(COMMENTS_KEY);
+    const raw = read(COMMENTS_KEY);
     if (raw) return JSON.parse(raw) as CommentItem[];
   } catch {
     // ignore
   }
-  localStorage.setItem(COMMENTS_KEY, JSON.stringify(SEED_COMMENTS));
+  write(COMMENTS_KEY, JSON.stringify(SEED_COMMENTS));
   return SEED_COMMENTS;
 }
 
 function writeLocalComments(list: CommentItem[]): void {
-  localStorage.setItem(COMMENTS_KEY, JSON.stringify(list));
+  write(COMMENTS_KEY, JSON.stringify(list));
 }
 
 function readLocalQuoteReactions(): Record<string, Partial<Record<DarioMood, number>>> {
   try {
-    const raw = localStorage.getItem(QUOTE_REACTIONS_KEY);
+    const raw = read(QUOTE_REACTIONS_KEY);
     if (raw) return JSON.parse(raw) as Record<string, Partial<Record<DarioMood, number>>>;
   } catch {
     // ignore
@@ -150,37 +152,20 @@ function readLocalQuoteReactions(): Record<string, Partial<Record<DarioMood, num
     q005: { calm: 33, shrug: 15 },
     q006: { shrug: 41, calm: 18 },
   };
-  localStorage.setItem(QUOTE_REACTIONS_KEY, JSON.stringify(initial));
+  write(QUOTE_REACTIONS_KEY, JSON.stringify(initial));
   return initial;
 }
 
 function writeLocalQuoteReactions(map: Record<string, Partial<Record<DarioMood, number>>>): void {
-  localStorage.setItem(QUOTE_REACTIONS_KEY, JSON.stringify(map));
+  write(QUOTE_REACTIONS_KEY, JSON.stringify(map));
 }
 
-/**
- * 优先请求 Cloudflare Pages Functions API；
- * 本地纯前端开发无后端时自动降级到 localStorage。
- */
 export async function fetchQuoteData(quoteId: string): Promise<{
   comments: CommentItem[];
   quoteReactions: Partial<Record<DarioMood, number>>;
   mode: 'cloud' | 'local';
 }> {
-  try {
-    const res = await fetch(`/api/quotes/${encodeURIComponent(quoteId)}`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-      const data = (await res.json()) as {
-        comments: CommentItem[];
-        quoteReactions: Partial<Record<DarioMood, number>>;
-      };
-      return { ...data, mode: 'cloud' };
-    }
-  } catch {
-    // fallback to local
-  }
+  if (!local) return { ...await api('quotes/' + quoteId), mode: 'cloud' };
 
   const all = readLocalComments();
   const reactionsMap = readLocalQuoteReactions();
@@ -196,27 +181,11 @@ export async function postComment(
   identity: UserIdentity,
   content: string,
 ): Promise<CommentItem> {
-  try {
-    const res = await fetch(`/api/quotes/${encodeURIComponent(quoteId)}/comments`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        authorId: identity.id,
-        authorName: identity.name,
-        content,
-      }),
-    });
-    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-      return (await res.json()) as CommentItem;
-    }
-  } catch {
-    // fallback to local
-  }
+  if (!local) return api('quotes/' + quoteId + '/comments', { secret: identity.id, name: identity.name, content });
 
   const item: CommentItem = {
     id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     quoteId,
-    authorId: identity.id,
     authorName: identity.name,
     content,
     createdAt: new Date().toISOString(),
@@ -232,19 +201,7 @@ export async function addCommentReaction(
   commentId: string,
   emoji: CommentEmoji,
 ): Promise<Partial<Record<CommentEmoji, number>>> {
-  try {
-    const res = await fetch(`/api/comments/${encodeURIComponent(commentId)}/react`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ emoji }),
-    });
-    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-      const data = (await res.json()) as { reactions: Partial<Record<CommentEmoji, number>> };
-      return data.reactions;
-    }
-  } catch {
-    // fallback to local
-  }
+  if (!local) return (await api('comments/' + commentId + '/react', { emoji })).reactions;
 
   const all = readLocalComments();
   const target = all.find((c) => c.id === commentId);
@@ -260,19 +217,7 @@ export async function addQuoteReaction(
   quoteId: string,
   mood: DarioMood,
 ): Promise<Partial<Record<DarioMood, number>>> {
-  try {
-    const res = await fetch(`/api/quotes/${encodeURIComponent(quoteId)}/react`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mood }),
-    });
-    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-      const data = (await res.json()) as { reactions: Partial<Record<DarioMood, number>> };
-      return data.reactions;
-    }
-  } catch {
-    // fallback to local
-  }
+  if (!local) return (await api('quotes/' + quoteId + '/react', { mood })).reactions;
 
   const map = readLocalQuoteReactions();
   const current = map[quoteId] ?? {};
