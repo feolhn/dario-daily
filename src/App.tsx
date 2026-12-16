@@ -11,6 +11,7 @@ import {
   getOrCreateIdentity,
   getTotalReactions,
   postComment,
+  trackVisit,
 } from './utils/storage';
 
 const quotes = rawQuotes as Quote[];
@@ -39,15 +40,28 @@ type ViewTab = 'today' | 'archive' | 'submit';
 export const App: React.FC = () => {
   const [lang, setLang] = useState<DisplayLang>('both');
   const [quoteIdx, setQuoteIdx] = useState<number>(getInitialQuoteIndex);
-  return <QuotePage key={quoteIdx} {...{ quoteIdx, setQuoteIdx, lang, setLang }} />;
+  const [visits, setVisits] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    trackVisit().then((count) => {
+      if (active && count !== null) setVisits(count);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return <QuotePage key={quoteIdx} {...{ quoteIdx, setQuoteIdx, lang, setLang, visits }} />;
 };
 
 // A different quote gets fresh comments, drafts and pending requests.
-function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
+function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang, visits }: {
   quoteIdx: number;
   setQuoteIdx: (idx: number) => void;
   lang: DisplayLang;
   setLang: (lang: DisplayLang) => void;
+  visits: number | null;
 }) {
   const [tab, setTab] = useState<ViewTab>('today');
   const [archiveMood, setArchiveMood] = useState<DarioMood | 'all'>('all');
@@ -199,6 +213,12 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang }: {
       </header>
 
       <main className="main-container">
+        {visits !== null && (
+          <div className="visitor-strip">
+            <span className="visitor-dot" aria-hidden="true" />
+            <span>已有 <strong>{visits.toLocaleString()}</strong> 人次来此精神学习</span>
+          </div>
+        )}
         {tab === 'today' && (
           <>
             {/* 仿 Anthropic 重大发布 Hero 卡片 */}

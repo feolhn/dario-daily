@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { onRequestPost as register } from '../functions/api/identity.js';
 import { onRequestPost as post } from '../functions/api/quotes/[id]/comments.js';
 import { onRequestGet as list } from '../functions/api/quotes/[id].js';
+import { onRequestGet as getStats, onRequestPost as hitStats } from '../functions/api/stats.js';
 
 // Exercise the actual SQL with a minimal D1 adapter.
 const db = new DatabaseSync(':memory:');
@@ -12,6 +13,7 @@ db.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
 const env = { DB: { prepare(sql) {
   const stmt = db.prepare(sql);
   return {
+    first: () => stmt.get(),
     run: () => stmt.run(),
     bind: (...args) => ({
       first: () => stmt.get(...args),
@@ -45,4 +47,11 @@ test('older popular comments survive 101 newer comments', async () => {
   const { comments } = await (await list(context)).json();
   assert.equal(comments.find(c => c.id === '0').reactions.like, 99);
   assert.equal(new Set(comments.map(c => c.id)).size, comments.length);
+});
+
+test('site visit counter increments and reads back', async () => {
+  assert.equal((await (await getStats({ env })).json()).visits, 0);
+  assert.equal((await (await hitStats({ env })).json()).visits, 1);
+  assert.equal((await (await hitStats({ env })).json()).visits, 2);
+  assert.equal((await (await getStats({ env })).json()).visits, 2);
 });
