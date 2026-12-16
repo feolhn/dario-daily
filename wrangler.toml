@@ -1,6 +1,0 @@
-name = "dario-daily"
-compatibility_date = "2025-01-01"
-pages_build_output_dir = "dist"
-
-# D1 数据库请在 Cloudflare Pages Dashboard -> Settings -> Bindings 中绑定
-# Variable name: DB，无需在此硬编码 database_id（避免暴露 UUID 或触发校验失败）

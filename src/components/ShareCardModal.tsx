@@ -291,14 +291,15 @@ async function drawCommentCard(
   ctx.fillStyle = '#4A4842';
   ctx.font = '500 28px "PingFang SC", "Noto Serif SC", sans-serif';
   const authorLabel = totalReactions >= 15 ? `${comment.authorName}  ✦ 达学诗人` : comment.authorName;
-  ctx.fillText(authorLabel, mainX + INNER_PAD, metaY);
-
   const countStr = String(totalReactions);
-  ctx.fillStyle = '#4A4842';
+  ctx.save();
   ctx.font = '600 28px -apple-system, BlinkMacSystemFont, sans-serif';
   const countW = ctx.measureText(countStr).width;
   const countX = mainX + CARD_W - INNER_PAD - countW;
   ctx.fillText(countStr, countX, metaY);
+  ctx.restore();
+  const authorX = mainX + INNER_PAD;
+  ctx.fillText(authorLabel, authorX, metaY, countX - 54 - 16 - authorX);
 
   if (emojiImg) {
     ctx.drawImage(emojiImg, countX - 54, metaY - 34, 44, 44);
@@ -354,7 +355,7 @@ async function drawCommentCard(
 
   ctx.fillStyle = '#8C8980';
   ctx.font = '400 21px -apple-system, BlinkMacSystemFont, sans-serif';
-  ctx.fillText(`@Dario Amodei · ${quote.source}`, textX, refY + refCardH - 36);
+  ctx.fillText(`@Dario Amodei · ${quote.source}`, textX, refY + refCardH - 36, textMaxW);
 }
 
 /** 模式 B：经典「达选语录」分享卡 */
@@ -510,6 +511,7 @@ function drawQuoteCard(
       `TOP REFLECTION · ${topComment.authorName} · ${total} 贴纸`,
       PAD_X + 24,
       cursorY + 36,
+      CONTENT_W - 48,
     );
 
     ctx.fillStyle = '#141413';

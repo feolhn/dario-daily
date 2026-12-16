@@ -55,3 +55,9 @@ test('site visit counter increments and reads back', async () => {
   assert.equal((await (await hitStats({ env })).json()).visits, 2);
   assert.equal((await (await getStats({ env })).json()).visits, 2);
 });
+
+test('missing Pages DB binding returns 503 for comments, names and visits', async () => {
+  for (const handler of [list, post, register, getStats, hitStats]) {
+    assert.equal((await handler({ env: {} })).status, 503);
+  }
+});

@@ -52,13 +52,21 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  return <QuotePage key={quoteIdx} {...{ quoteIdx, setQuoteIdx, lang, setLang, visits }} />;
+  function selectQuote(idx?: number) {
+    const url = new URL(window.location.href);
+    if (idx === undefined) url.searchParams.delete('q');
+    else url.searchParams.set('q', quotes[idx].id);
+    window.history.replaceState(window.history.state, '', url);
+    setQuoteIdx(idx ?? getDailyIndex(quotes.length));
+  }
+
+  return <QuotePage key={quoteIdx} {...{ quoteIdx, selectQuote, lang, setLang, visits }} />;
 };
 
 // A different quote gets fresh comments, drafts and pending requests.
-function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang, visits }: {
+function QuotePage({ quoteIdx, selectQuote, lang, setLang, visits }: {
   quoteIdx: number;
-  setQuoteIdx: (idx: number) => void;
+  selectQuote: (idx?: number) => void;
   lang: DisplayLang;
   setLang: (lang: DisplayLang) => void;
   visits: number | null;
@@ -101,7 +109,7 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang, visits }: {
   }, [comments]);
 
   const goToday = () => {
-    setQuoteIdx(getDailyIndex(quotes.length));
+    selectQuote();
     setTab('today');
     window.scrollTo({ top: 0 });
   };
@@ -112,7 +120,7 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang, visits }: {
     while (next === quoteIdx) {
       next = Math.floor(Math.random() * quotes.length);
     }
-    setQuoteIdx(next);
+    selectQuote(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -399,7 +407,7 @@ function QuotePage({ quoteIdx, setQuoteIdx, lang, setLang, visits }: {
                         type="button"
                         className="text-btn"
                         onClick={() => {
-                          setQuoteIdx(idx);
+                          selectQuote(idx);
                           setTab('today');
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
